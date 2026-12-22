@@ -7,6 +7,38 @@ namespace TiaMcpServer.Tests.Worker;
 
 public class TiaPortalTargetSelectorTests
 {
+    [Theory]
+    [InlineData(null)]
+    [InlineData(@"c:\sessions\plant.amc21")]
+    public void MissingLocalOwner_ReportsDiscoveryWithoutAssumingClosure(string? requested)
+    {
+        var portal = new TiaPortalProcessCandidate(42, @"C:\Sessions\Plant.amc21");
+        var message = TiaPortalTargetSelector.DescribeMissingProject(portal, requested);
+
+        Assert.Contains("PID 42", message);
+        Assert.Contains("Plant.amc21", message);
+        Assert.Contains("missing add-on", message);
+        Assert.DoesNotContain("no longer open", message);
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(@"C:\Plant.ap21", null)]
+    [InlineData(@"C:\Other.amc21", @"C:\Plant.amc21")]
+    public void MissingProject_DoesNotSuggestUnrelatedLocalSession(
+        string? reported,
+        string? requested
+    )
+    {
+        var portal = new TiaPortalProcessCandidate(42, reported);
+        var message = TiaPortalTargetSelector.DescribeMissingProject(portal, requested);
+
+        Assert.DoesNotContain("add-on", message);
+        Assert.DoesNotContain("''", message);
+        if (requested is not null)
+            Assert.Contains(requested, message);
+    }
+
     [Fact]
     public void AmbiguousProcessSelection_NamesBindProjectWithPath()
     {

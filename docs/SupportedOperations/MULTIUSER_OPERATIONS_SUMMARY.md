@@ -76,6 +76,13 @@ supplied `projectPath`/`forceRebind` keys even when null/false. `list_portals` a
 
 ## Attachment and binding continuity
 
+A Portal process can report an `.amc21` path while Openness exposes no matching owner.
+In that case `bind_project` returns `target_not_found` with the reported path and PID.
+Check that loading has finished and review the Portal's missing add-on warnings. This
+discrepancy alone does not identify the cause. Accepting a warning in the UI does not
+guarantee that Openness can enumerate the session. The public V21
+`LocalSessions.Open(FileInfo)` method has no switch to ignore missing packages.
+
 Discovery does not attach. Inventory reuses a healthy persistent attachment. Without attachment,
 it selects the exact requested PID or requires exactly one fresh candidate, then attaches without
 adopting a project. Inspection cannot switch an existing attachment. A verified binding defaults

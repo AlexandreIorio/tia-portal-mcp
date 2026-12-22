@@ -360,9 +360,8 @@ public class TiaPortalSession : IDisposable
                 WorkerFailureCategories.TargetNotFound,
                 "No running TIA Portal instance has the requested PortalProcessId."
             );
-        var selectedProcess = inventory
-            .First(entry => entry.Candidate.Id == selectedProcessId)
-            .Process;
+        var selectedEntry = inventory.First(entry => entry.Candidate.Id == selectedProcessId);
+        var selectedProcess = selectedEntry.Process;
         var previous = new PortalProjectSelectionInfo
         {
             PreviousProcessId = _attachedProcessId,
@@ -382,7 +381,10 @@ public class TiaPortalSession : IDisposable
             {
                 throw new WorkerOperationException(
                     WorkerFailureCategories.TargetNotFound,
-                    $"Requested project '{projectPath}' is no longer open in TIA Portal PID {selectedProcessId}. No project was selected."
+                    TiaPortalTargetSelector.DescribeMissingProject(
+                        selectedEntry.Candidate,
+                        projectPath
+                    )
                 );
             }
 
@@ -417,7 +419,10 @@ public class TiaPortalSession : IDisposable
             if (selectedIndex is null)
                 throw new WorkerOperationException(
                     WorkerFailureCategories.TargetNotFound,
-                    $"Requested project '{projectPath}' is no longer open in TIA Portal PID {selectedProcessId}."
+                    TiaPortalTargetSelector.DescribeMissingProject(
+                        selectedEntry.Candidate,
+                        projectPath
+                    )
                 );
 
             var selectedOwner = projects[selectedIndex.Value].Context;

@@ -33,6 +33,27 @@ internal sealed class TiaPortalProcessCandidate
 /// </summary>
 internal static class TiaPortalTargetSelector
 {
+    internal static string DescribeMissingProject(
+        TiaPortalProcessCandidate portal,
+        string? requestedPath
+    )
+    {
+        var reported = portal.ProjectPath;
+        if (reported is not null && (requestedPath is null || PathsEqual(reported, requestedPath)))
+        {
+            var hint = reported.EndsWith(".amc21", StringComparison.OrdinalIgnoreCase)
+                ? " Check that the local session has finished loading and review any missing add-on warnings in TIA Portal."
+                : "";
+            return $"TIA Portal PID {portal.Id} reported '{reported}', but Openness did not expose a matching project during binding."
+                + hint
+                + " No project was selected.";
+        }
+
+        return requestedPath is null
+            ? $"Openness exposed no open project in TIA Portal PID {portal.Id}. No project was selected."
+            : $"Openness did not expose '{requestedPath}' in TIA Portal PID {portal.Id}. No project was selected.";
+    }
+
     public static int SelectExactProcessId(
         IReadOnlyList<TiaPortalProcessCandidate> candidates,
         string projectPath
